@@ -376,6 +376,7 @@ dialog::backdrop { background: #07150fbd; }
   border-bottom:1px solid var(--line);
 }
 .onboarding-form-header h2{font-size:clamp(1.28rem,2.5vw,1.75rem);line-height:1.25}
+.onboarding-sample-note{color:var(--muted);font-size:.86rem;margin-top:5px;max-width:48ch}
 .onboarding .kicker{color:var(--registration-sage)}
 .onboarding-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-block:16px}
 .onboarding-field{display:grid;gap:4px;font-size:.9rem;font-weight:650}
@@ -385,7 +386,7 @@ dialog::backdrop { background: #07150fbd; }
   background:#10291f;
   border-color:#83a795;
 }
-.onboarding-field input::placeholder{color:var(--muted)}
+.onboarding-field input::placeholder,.onboarding-field select:invalid{color:var(--muted)}
 .onboarding .outline{color:var(--registration-sage);background:#416a4c26;border-color:#9ab8a3}
 .onboarding .outline:hover{background:#416a4c80}
 .onboarding .primary{background:var(--registration-sage);color:var(--forest)}

@@ -2,7 +2,7 @@ import { tenders, offices, categories, awards, seedBids, official, demoDate } fr
 
 import { publicStory } from './story.js';
 import { createStoryMotion } from './film.js';
-import { fillRegistrationSample, registrationPage, validateRegistration } from './registration.js';
+import { fillRegistrationSample, registrationPage, validateRegistration } from './registration.js?v=registration-examples';
 import { serviceGroups, milestones, modules } from './services.js';
 
 const app = document.querySelector('#app');
