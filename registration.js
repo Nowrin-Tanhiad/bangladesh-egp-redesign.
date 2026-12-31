@@ -1,6 +1,6 @@
 import { official } from './data.js';
 
-export function registrationPage({t, wrap, external, icon, action, scene = ''}) {
+export function registrationPage({t, wrap, external, icon, action}) {
   const steps = [
     [t('Choose your registration category','নিবন্ধনের ধরন বেছে নিন'),t('National tenderer or consultant is the example below. The official checklist varies by category and country.','নিচের উদাহরণটি দেশীয় দরদাতা বা পরামর্শকের জন্য। ধরন ও দেশ অনুযায়ী সরকারি তালিকা আলাদা।')],
     [t('Verify your email','ইমেইল যাচাই করুন'),t('Register on the official portal using an email you can access. That verified address becomes your login ID.','ব্যবহার করতে পারেন এমন ইমেইল দিয়ে সরকারি পোর্টালে নিবন্ধন করুন। যাচাইকৃত ইমেইলটিই আপনার লগইন আইডি হবে।')],
@@ -10,9 +10,9 @@ export function registrationPage({t, wrap, external, icon, action, scene = ''}) 
   return wrap(`<section class="registration-intro"><div class="container">
     <p class="kicker"><i></i> ${t('BANGLADESH NATIONAL e-GP','বাংলাদেশ জাতীয় ই-জিপি')}</p>
     <h1>${t('Supplier registration','সরবরাহকারী নিবন্ধন')}</h1>
-    <p>${t('First time on e-GP? Review the official process and try the acknowledgements with a fictional supplier profile.','ই-জিপিতে প্রথমবার? সরকারি পদ্ধতি দেখে একটি কাল্পনিক সরবরাহকারী প্রোফাইল দিয়ে স্বীকৃতির ধাপটি অনুশীলন করুন।')}</p>
-    ${action('signin',t('Already registered? Sign in','আগে নিবন্ধন করেছেন? সাইন ইন করুন')+icon('arrow'),'text-link registration-return')}
-  </div>${scene}</section>
+    <p>${t('Review the official registration steps and complete both practice acknowledgements to open the workspace.','কর্মক্ষেত্রে প্রবেশ করতে সরকারি নিবন্ধনের ধাপ পর্যালোচনা করুন এবং অনুশীলনের দুটি স্বীকৃতি সম্পন্ন করুন।')}</p>
+    ${action('signin',t('Already registered? Sign in as a returning tenderer','আগে নিবন্ধন করেছেন? নিবন্ধিত দরদাতা হিসেবে সাইন ইন করুন')+icon('arrow'),'text-link registration-return')}
+  </div></section>
   <div class="container working access-grid">
     <section class="panel registration-guide" aria-labelledby="registration-steps"><h2 id="registration-steps">${t('Official registration process','সরকারি নিবন্ধন পদ্ধতি')}</h2>
       <ol>${steps.map(([title,body])=>`<li><h3>${title}</h3><p>${body}</p></li>`).join('')}</ol>

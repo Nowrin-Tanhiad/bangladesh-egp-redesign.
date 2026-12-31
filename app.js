@@ -90,7 +90,9 @@ function langButton() {
   return action('language', `${icon('globe')}<span lang="${t('bn','en')}">${t('বাংলা','English')}</span>`, 'language', 'data-focus="language"');
 }
 const publicSections = new Set(['need','about','story','bid-stage','award-stage']);
-const privateRoutes = new Set(['contract-management','tenders','tender','awards','dashboard','saved','bids','messages','bid','workspace-help','workspace-registration']);
+const privateRoutes = new Set(['contract-management','tenders','tender','awards','dashboard','saved','bids','messages','bid','workspace-help']);
+const returningTendererLabel = () => t('Sign in as a returning tenderer','নিবন্ধিত দরদাতা হিসেবে সাইন ইন করুন');
+const firstTimeSupplierLabel = () => t('Register as a new supplier','নতুন সরবরাহকারী হিসেবে নিবন্ধন করুন');
 function registrationLink(destination) {
   return 'registration?next='+encodeURIComponent(destination);
 }
@@ -203,14 +205,14 @@ function detail(item) {
 }
 
 const workNav = [['dashboard','grid'],['tenders','search'],['saved','bookmark'],['bids','file'],['messages','inbox']];
-const workResources = [['awards','building'],['workspace-registration','file'],['workspace-help','help']];
+const workResources = [['awards','building'],['workspace-help','help']];
 const workspaceScenes = {
   tenders:'workspace-tenders.webp', saved:'workspace-saved.webp', bids:'workspace-bids.webp',
   tender:'pump-workshop.jpg', bid:'engineering-desk.jpg', messages:'publication-desk.webp',
   awards:'pump-installation.jpg', plans:'courtyard.jpg', experience:'coupling-test.webp',
   debarred:'office.jpg', reports:'jamuna.jpg', enlistment:'supplier.jpg',
   announcements:'jamuna-phone.jpg', 'contract-management':'workspace-river-photo.webp',
-  'workspace-registration':'engineering-desk.jpg', 'workspace-help':'courtyard-phone.jpg',
+  'workspace-help':'courtyard-phone.jpg',
 };
 const workspaceBackdrops = {
   tenders:'workspace-market.jpg', tender:'workspace-market.jpg', plans:'workspace-market.jpg',
@@ -444,10 +446,10 @@ function signIn(destination = 'dashboard') {
   pendingRoute = destination;
   lastTrigger = document.activeElement;
   dialog.innerHTML=`<div class="dialog-body"><div class="row-between">${mark()}${action('close-dialog',icon('close'),'icon-button',`aria-label="${t('Close','বন্ধ করুন')}"`)}</div>
-    <h2 id="signin-title">${t('Sign in to e-GP','ই-জিপিতে সাইন ইন করুন')}</h2><p>${t('Returning suppliers on the official portal use their registered email and password.','সরকারি পোর্টালে নিবন্ধিত সরবরাহকারীরা তাঁদের নিবন্ধিত ইমেইল ও পাসওয়ার্ড ব্যবহার করেন।')}</p>
-    <p class="dialog-note">${t('This independent competition prototype uses a fictional Padma Tech account. No credentials are needed.','এই স্বতন্ত্র প্রতিযোগিতা প্রোটোটাইপে কাল্পনিক পদ্মা টেক অ্যাকাউন্ট ব্যবহার করা হয়। কোনো লগইন তথ্য প্রয়োজন নেই।')}</p>
-    <div class="access-actions">${action('enter',t('Sign in with sample account','নমুনা অ্যাকাউন্টে সাইন ইন করুন')+icon('arrow'),'button primary')}
-    ${action('register',t('First time on e-GP?','ই-জিপিতে প্রথমবার?')+icon('arrow'),'text-link registration-return')}
+    <h2 id="signin-title">${t('Access the e-GP workspace','ই-জিপি কর্মক্ষেত্রে প্রবেশ করুন')}</h2><p>${t('Returning tenderers can open the workspace. New suppliers review the registration steps and acknowledgements first.','নিবন্ধিত দরদাতারা সরাসরি কর্মক্ষেত্রে যেতে পারবেন। নতুন সরবরাহকারীরা প্রথমে নিবন্ধনের ধাপ ও স্বীকৃতিগুলো পর্যালোচনা করবেন।')}</p>
+    <p class="dialog-note">${t('Both paths use the fictional Padma Tech account in this competition prototype. No credentials are needed.','এই প্রতিযোগিতার প্রোটোটাইপে উভয় পথে কাল্পনিক পদ্মা টেক অ্যাকাউন্ট ব্যবহার করা হয়। কোনো লগইন তথ্য প্রয়োজন নেই।')}</p>
+    <div class="access-actions">${action('enter',returningTendererLabel()+icon('arrow'),'button primary')}
+    ${action('register',firstTimeSupplierLabel()+icon('arrow'),'text-link registration-return')}
     ${external(official.password,t('Reset official password','সরকারি অ্যাকাউন্টের পাসওয়ার্ড পুনর্নির্ধারণ'))}</div></div>`;
   dialog.setAttribute('aria-labelledby','signin-title');
   dialog.showModal();
@@ -477,6 +479,11 @@ function render({focus=false, restore=''}={}) {
     history.replaceState(null,'',href(route));
     focus=true;
   }
+  if (route==='workspace-registration' || (route==='registration' && state.signed)) {
+    route=state.signed?'dashboard':'registration';
+    history.replaceState(null,'',href(route));
+    focus=true;
+  }
   const [name,id]=route.split('/');
   document.documentElement.lang=state.lang;
   document.querySelector('.skip').textContent=t('Skip to content','মূল অংশে যান');
@@ -484,7 +491,7 @@ function render({focus=false, restore=''}={}) {
   let content;
   if (privateRoutes.has(name) && !state.signed) {
     content=wrap(`<section class="gate"><div class="container gate-inner"><p class="kicker"><i></i>${t('SUPPLIER DEMO','সরবরাহকারী ডেমো')}</p><h1>${t('Sign in to the supplier workspace','সরবরাহকারীর কর্মক্ষেত্রে সাইন ইন করুন')}</h1><p>${t('Continue as Padma Tech, a fictional supplier, to open the page you requested.','আপনার চাওয়া পাতা খুলতে কাল্পনিক সরবরাহকারী পদ্মা টেক হিসেবে এগিয়ে যান।')}</p>
-      <div class="button-row">${action('enter',t('Sign in with sample account','নমুনা অ্যাকাউন্টে সাইন ইন করুন')+icon('arrow'),'button primary')}${link(registrationLink(route),t('First time on e-GP?','ই-জিপিতে প্রথমবার?'),'button outline')}</div></div></section>`);
+      <div class="button-row">${action('enter',returningTendererLabel()+icon('arrow'),'button primary')}${link(registrationLink(route),firstTimeSupplierLabel(),'button outline')}</div></div></section>`);
   } else if (route==='' || publicSections.has(route)) content=home();
   else if (name==='tenders' || name==='public-tenders') content=catalogue();
   else if ((name==='tender' || name==='public-tender') && item) content=detail(item);
@@ -492,7 +499,7 @@ function render({focus=false, restore=''}={}) {
   else if (name==='dashboard') content=dashboard();
   else if (['saved','bids','messages'].includes(name)) content=workList(name);
   else if (name==='awards' || name==='public-contracts') content=awardPage();
-  else if (name==='registration' || name==='workspace-registration') content=registrationPage({t,wrap,external,icon,action,scene:workspaceSceneImage()});
+  else if (name==='registration') content=registrationPage({t,wrap,external,icon,action});
   else if (name==='help' || name==='workspace-help') content=guide();
   else if (Object.hasOwn(modules,name)) content=modulePage(name);
   else content=wrap(`${description(t('Page unavailable','পাতা পাওয়া যায়নি'),t('This address does not match a page.','এই ঠিকানায় কোনো পাতা নেই।'),link('',t('Return home','প্রচ্ছদে ফিরুন'),'button primary'))}`);
