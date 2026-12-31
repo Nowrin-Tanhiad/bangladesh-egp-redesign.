@@ -321,16 +321,13 @@ dialog::backdrop { background: #07150fbd; }
 .registration-intro h1{font-family:var(--display);font-stretch:condensed;font-size:clamp(2.45rem,5vw,4.75rem);letter-spacing:-.045em;line-height:1.02;font-weight:700;margin:8px 0 12px}
 .registration-intro p:not(.kicker){max-width:60ch;color:var(--muted)}
 .registration-return{background:none;border:0;padding:0;text-align:left;cursor:pointer}
-.access-grid{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:start;gap:18px}
-.registration-guide ol{padding-left:22px}
-.registration-guide li+li{margin-top:13px}
-.registration-guide li h3{font-size:.97rem}
-.registration-guide li p,.example-profile>p:not(.kicker){font-size:.87rem;color:var(--muted)}
+.onboarding{display:grid;gap:16px;max-width:860px}
+.onboarding-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-block:16px}
+.onboarding-field{display:grid;gap:4px;font-size:.9rem;font-weight:650}
+.onboarding-field :is(input,select){min-width:0}
+.example-profile>p:not(.kicker,.form-error){font-size:.87rem;color:var(--muted);margin-block:8px}
 .registration-links,.access-actions{display:flex;align-items:start;gap:7px 12px;flex-wrap:wrap}
 .example-profile .kicker{margin:0 0 7px}
-.example-profile dl{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;border-bottom:1px solid var(--line);padding:0 0 12px;margin:12px 0}
-.example-profile dl div:last-child{grid-column:1/-1}
-.example-profile dd{margin:3px 0 0;overflow-wrap:anywhere}
 .example-profile fieldset{border:0;padding:0;margin:11px 0;min-width:0}
 .example-profile legend{font-size:.88rem;font-weight:750;margin-bottom:4px}
 .consent-item{padding:3px 0 7px}
@@ -338,7 +335,7 @@ dialog::backdrop { background: #07150fbd; }
 .consent-item input{accent-color:var(--accent);width:16px;height:16px;margin-top:2px;flex-shrink:0}
 .form-error{color:#8e3022;font-size:.83rem;margin-bottom:10px}
 #signin[open]{background:var(--ivory);border-color:var(--line)}
-@media(max-width:720px){.access-grid{grid-template-columns:1fr}.registration-intro{padding-block:28px 22px}}
+@media(max-width:720px){.onboarding-fields{grid-template-columns:1fr}.registration-intro{padding-block:28px 22px}}
 @media(max-width:600px){
   .header-inner .brand,.work-header-left .brand{white-space:normal;min-width:0;flex-shrink:1}
   .header-inner .brand strong,.work-header-left .brand strong{font-size:.84rem;line-height:1.06}

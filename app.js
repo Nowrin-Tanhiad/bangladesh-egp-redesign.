@@ -2,7 +2,7 @@ import { tenders, offices, categories, awards, seedBids, official, demoDate } fr
 
 import { publicStory } from './story.js';
 import { createStoryMotion } from './film.js';
-import { registrationPage } from './registration.js';
+import { fillRegistrationSample, registrationPage, validateRegistration } from './registration.js';
 import { serviceGroups, milestones, modules } from './services.js';
 
 const app = document.querySelector('#app');
@@ -92,9 +92,10 @@ function langButton() {
 const publicSections = new Set(['need','about','story','bid-stage','award-stage']);
 const privateRoutes = new Set(['contract-management','tenders','tender','awards','dashboard','saved','bids','messages','bid','workspace-help']);
 const returningTendererLabel = () => t('Sign in as a returning tenderer','নিবন্ধিত দরদাতা হিসেবে সাইন ইন করুন');
-const firstTimeSupplierLabel = () => t('Register as a new supplier','নতুন সরবরাহকারী হিসেবে নিবন্ধন করুন');
-function registrationLink(destination) {
-  return 'registration?next='+encodeURIComponent(destination);
+const firstTimeSupplierLabel = () => t('First-time supplier demo','প্রথমবারের সরবরাহকারী ডেমো');
+const firstTimeTendererLabel = () => t('First-time tenderer demo','প্রথমবারের দরদাতা ডেমো');
+function registrationLink(destination, kind) {
+  return 'registration?'+new URLSearchParams({next:destination, kind});
 }
 function registrationDestination() {
   const target=new URLSearchParams(location.hash.split('?')[1]).get('next') || '';
@@ -446,10 +447,11 @@ function signIn(destination = 'dashboard') {
   pendingRoute = destination;
   lastTrigger = document.activeElement;
   dialog.innerHTML=`<div class="dialog-body"><div class="row-between">${mark()}${action('close-dialog',icon('close'),'icon-button',`aria-label="${t('Close','বন্ধ করুন')}"`)}</div>
-    <h2 id="signin-title">${t('Access the e-GP workspace','ই-জিপি কর্মক্ষেত্রে প্রবেশ করুন')}</h2><p>${t('Returning tenderers can open the workspace. New suppliers review the registration steps and acknowledgements first.','নিবন্ধিত দরদাতারা সরাসরি কর্মক্ষেত্রে যেতে পারবেন। নতুন সরবরাহকারীরা প্রথমে নিবন্ধনের ধাপ ও স্বীকৃতিগুলো পর্যালোচনা করবেন।')}</p>
-    <p class="dialog-note">${t('Both paths use the fictional Padma Tech account in this competition prototype. No credentials are needed.','এই প্রতিযোগিতার প্রোটোটাইপে উভয় পথে কাল্পনিক পদ্মা টেক অ্যাকাউন্ট ব্যবহার করা হয়। কোনো লগইন তথ্য প্রয়োজন নেই।')}</p>
+    <h2 id="signin-title">${t('Access the e-GP workspace','ই-জিপি কর্মক্ষেত্রে প্রবেশ করুন')}</h2>
+    <p class="dialog-note">${t('Try first-time registration or returning sign-in with fictional details.','কাল্পনিক তথ্য দিয়ে প্রথমবার নিবন্ধন বা পুনরায় সাইন ইন অনুশীলন করুন।')}</p>
     <div class="access-actions">${action('enter',returningTendererLabel()+icon('arrow'),'button primary')}
-    ${action('register',firstTimeSupplierLabel()+icon('arrow'),'text-link registration-return')}
+    ${action('register',firstTimeTendererLabel()+icon('arrow'),'button outline','data-kind="tenderer"')}
+    ${action('register',firstTimeSupplierLabel()+icon('arrow'),'button outline','data-kind="supplier"')}
     ${external(official.password,t('Reset official password','সরকারি অ্যাকাউন্টের পাসওয়ার্ড পুনর্নির্ধারণ'))}</div></div>`;
   dialog.setAttribute('aria-labelledby','signin-title');
   dialog.showModal();
@@ -491,7 +493,7 @@ function render({focus=false, restore=''}={}) {
   let content;
   if (privateRoutes.has(name) && !state.signed) {
     content=wrap(`<section class="gate"><div class="container gate-inner"><p class="kicker"><i></i>${t('SUPPLIER DEMO','সরবরাহকারী ডেমো')}</p><h1>${t('Sign in to the supplier workspace','সরবরাহকারীর কর্মক্ষেত্রে সাইন ইন করুন')}</h1><p>${t('Continue as Padma Tech, a fictional supplier, to open the page you requested.','আপনার চাওয়া পাতা খুলতে কাল্পনিক সরবরাহকারী পদ্মা টেক হিসেবে এগিয়ে যান।')}</p>
-      <div class="button-row">${action('enter',returningTendererLabel()+icon('arrow'),'button primary')}${link(registrationLink(route),firstTimeSupplierLabel(),'button outline')}</div></div></section>`);
+      <div class="button-row">${action('enter',returningTendererLabel()+icon('arrow'),'button primary')}${link(registrationLink(route,'tenderer'),firstTimeTendererLabel(),'button outline')}${link(registrationLink(route,'supplier'),firstTimeSupplierLabel(),'button outline')}</div></div></section>`);
   } else if (route==='' || publicSections.has(route)) content=home();
   else if (name==='tenders' || name==='public-tenders') content=catalogue();
   else if ((name==='tender' || name==='public-tender') && item) content=detail(item);
@@ -499,7 +501,7 @@ function render({focus=false, restore=''}={}) {
   else if (name==='dashboard') content=dashboard();
   else if (['saved','bids','messages'].includes(name)) content=workList(name);
   else if (name==='awards' || name==='public-contracts') content=awardPage();
-  else if (name==='registration') content=registrationPage({t,wrap,external,icon,action});
+  else if (name==='registration') content=registrationPage({t,wrap,external,icon,action,tenderer:new URLSearchParams(location.hash.split('?')[1]).get('kind')==='tenderer'});
   else if (name==='help' || name==='workspace-help') content=guide();
   else if (Object.hasOwn(modules,name)) content=modulePage(name);
   else content=wrap(`${description(t('Page unavailable','পাতা পাওয়া যায়নি'),t('This address does not match a page.','এই ঠিকানায় কোনো পাতা নেই।'),link('',t('Return home','প্রচ্ছদে ফিরুন'),'button primary'))}`);
@@ -557,10 +559,17 @@ document.addEventListener('click', event=>{
   if (name==='signin') signIn(route==='registration' ? registrationDestination() : privateRoutes.has(route.split('/')[0]) ? route : 'dashboard');
   if (name==='close-dialog') dialog.close();
   if (name==='register') {
-    const firstTime=registrationLink(pendingRoute || 'dashboard');
+    const firstTime=registrationLink(pendingRoute || 'dashboard',button.dataset.kind);
     lastTrigger=null;
     dialog.close();
     go(firstTime);
+  }
+  if (name==='registration-sample') fillRegistrationSample(button.form);
+  if (name==='registration-back') {
+    button.form.hidden=true;
+    const account=document.querySelector('#registration-form');
+    account.hidden=false;
+    account.querySelector('[type=submit]').focus();
   }
   if (name==='enter') enterWorkspace(dialog.open ? pendingRoute : route);
   if (name==='signout') {
@@ -606,10 +615,17 @@ document.addEventListener('submit',event=>{
   const form=event.target;
   event.preventDefault();
   if (form.id==='registration-form') {
-    const unchecked=form.querySelector('input[required]:not(:checked)');
-    document.querySelector('#registration-error').hidden=!unchecked;
-    if (unchecked) unchecked.focus();
-    else enterWorkspace(registrationDestination());
+    if (!validateRegistration(form,t)) return;
+    const profile=document.querySelector('#supplier-profile-form');
+    if (!profile) { enterWorkspace(registrationDestination()); return; }
+    form.hidden=true;
+    profile.hidden=false;
+    profile.querySelector('h2').focus();
+    return;
+  }
+  if (form.id==='supplier-profile-form') {
+    if (!form.hidden && validateRegistration(form,t)) enterWorkspace(registrationDestination());
+    return;
   }
   if (form.id==='tender-filter') updateFilters(form);
   if (form.id==='module-filter') {
@@ -645,10 +661,6 @@ document.addEventListener('change',event=>{
     state.contractChecks=[...checks];
     if (save()) say(t('Sample progress saved.','নমুনা অগ্রগতি সংরক্ষিত হয়েছে।'));
     else milestone.checked=state.contractChecks.includes(index);
-  }
-  const registration=event.target.closest('#registration-form');
-  if (registration && !registration.querySelector('input[required]:not(:checked)')) {
-    document.querySelector('#registration-error').hidden=true;
   }
 });
 document.addEventListener('input',event=>{

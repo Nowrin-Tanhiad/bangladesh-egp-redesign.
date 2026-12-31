@@ -1,37 +1,95 @@
 import { official } from './data.js';
 
-export function registrationPage({t, wrap, external, icon, action}) {
-  const steps = [
-    [t('Choose your registration category','নিবন্ধনের ধরন বেছে নিন'),t('National tenderer or consultant is the example below. The official checklist varies by category and country.','নিচের উদাহরণটি দেশীয় দরদাতা বা পরামর্শকের জন্য। ধরন ও দেশ অনুযায়ী সরকারি তালিকা আলাদা।')],
-    [t('Verify your email','ইমেইল যাচাই করুন'),t('Register on the official portal using an email you can access. That verified address becomes your login ID.','ব্যবহার করতে পারেন এমন ইমেইল দিয়ে সরকারি পোর্টালে নিবন্ধন করুন। যাচাইকৃত ইমেইলটিই আপনার লগইন আইডি হবে।')],
-    [t('Prepare your documents','নথি প্রস্তুত করুন'),t('Prepare business registration or incorporation, trade licence, tax and VAT certificates, administrator authorization, ID or passport, a photo, and the fee receipt.','ব্যবসায়ের নিবন্ধন বা নিগমীকরণ সনদ, ট্রেড লাইসেন্স, কর ও ভ্যাট সনদ, প্রশাসকের অনুমোদনপত্র, পরিচয়পত্র বা পাসপোর্ট, ছবি এবং ফি জমার রসিদ প্রস্তুত করুন।')],
-    [t('Review the agreements','শর্তাবলি পড়ুন'),t('During registration, the official portal asks you to accept its terms, privacy policy and disclaimer.','নিবন্ধনের সময় সরকারি পোর্টালে শর্তাবলি, গোপনীয়তা নীতি এবং দায়-অস্বীকার বিবৃতি গ্রহণ করতে হয়।')],
-  ];
+const verificationCode = 'EGP27';
+const samplePassword = 'Practice2027';
+
+export function fillRegistrationSample(form) {
+  const values = form.id === 'supplier-profile-form'
+    ? {organization:'Padma Tech', district:'Sirajganj', licence:'SAMPLE-TL-042', tax:'SAMPLE-TIN-042'}
+    : {email:'padma@example.invalid', password:samplePassword, confirm:samplePassword,
+      hint:'project', answer:'River pump', nationality:'bd', country:'bd'};
+  for (const [name,value] of Object.entries(values)) form.elements.namedItem(name).value = value;
+}
+
+export function registrationPage({t, wrap, external, icon, action, tenderer}) {
+  const field = (label, name, attrs = '') => `<label class="onboarding-field"><span>${label}</span><input name="${name}" required ${attrs}></label>`;
+  const select = (label, name, options) => `<label class="onboarding-field"><span>${label}</span><select name="${name}" required><option value="">${t('Select','বেছে নিন')}</option>${options.map(([value,text])=>`<option value="${value}">${text}</option>`).join('')}</select></label>`;
+  const consent = (name, url, title, label) => `<div class="consent-item">${external(url,title)}<label><input name="${name}" type="checkbox" required> <span>${label}</span></label></div>`;
+  const fill = () => action('registration-sample',t('Fill sample details','নমুনা তথ্য পূরণ করুন'),'button outline');
+  const workspace = t('Continue to workspace','কর্মক্ষেত্রে যান');
   return wrap(`<section class="registration-intro"><div class="container">
-    <p class="kicker"><i></i> ${t('BANGLADESH NATIONAL e-GP','বাংলাদেশ জাতীয় ই-জিপি')}</p>
-    <h1>${t('Supplier registration','সরবরাহকারী নিবন্ধন')}</h1>
-    <p>${t('Review the official registration steps and complete both practice acknowledgements to open the workspace.','কর্মক্ষেত্রে প্রবেশ করতে সরকারি নিবন্ধনের ধাপ পর্যালোচনা করুন এবং অনুশীলনের দুটি স্বীকৃতি সম্পন্ন করুন।')}</p>
-    ${action('signin',t('Already registered? Sign in as a returning tenderer','আগে নিবন্ধন করেছেন? নিবন্ধিত দরদাতা হিসেবে সাইন ইন করুন')+icon('arrow'),'text-link registration-return')}
+    <h1>${tenderer ? t('First-time tenderer demo','প্রথমবারের দরদাতা ডেমো') : t('Supplier registration','সরবরাহকারী নিবন্ধন')}</h1>
+    <p id="registration-local-note">${t('Practice with fictional details. Real registration and sign-in happen on the official e-GP portal.','কাল্পনিক তথ্য দিয়ে অনুশীলন করুন। প্রকৃত নিবন্ধন ও সাইন ইন সরকারি ই-জিপি পোর্টালে হয়।')}</p>
+    ${action('signin',t('Already registered? Sign in','আগে নিবন্ধন করেছেন? সাইন ইন করুন')+icon('arrow'),'text-link registration-return')}
   </div></section>
-  <div class="container working access-grid">
-    <section class="panel registration-guide" aria-labelledby="registration-steps"><h2 id="registration-steps">${t('Official registration process','সরকারি নিবন্ধন পদ্ধতি')}</h2>
-      <ol>${steps.map(([title,body])=>`<li><h3>${title}</h3><p>${body}</p></li>`).join('')}</ol>
-      <div class="registration-links">${external(official.registration,t('Official registration steps','সরকারি নিবন্ধনের ধাপ'))}
+  <div class="container working onboarding">
+    <form id="registration-form" class="panel example-profile" aria-describedby="registration-local-note" method="post" novalidate>
+      ${tenderer?'':`<p class="kicker">${t('Step 1 of 2','ধাপ ১ / ২')}</p>`}
+      <h2>${t('Account details','অ্যাকাউন্টের তথ্য')}</h2>
+      <p>${t('Use the sample details below to try the registration form.','নিবন্ধন ফর্মটি অনুশীলন করতে নমুনা তথ্য ব্যবহার করুন।')}</p>
+      ${fill()}
+      <div class="onboarding-fields">
+        ${field(t('Email ID','ইমেইল আইডি'),'email','type="email" placeholder="padma@example.invalid" autocomplete="off"')}
+        ${field(t('Sample password','নমুনা পাসওয়ার্ড'),'password','type="password" minlength="8" autocomplete="new-password"')}
+        ${field(t('Confirm sample password','নমুনা পাসওয়ার্ড নিশ্চিত করুন'),'confirm','type="password" autocomplete="new-password"')}
+        ${select(t('Hint question','ইঙ্গিত প্রশ্ন'),'hint',[['project',t('What is your sample project?','আপনার নমুনা প্রকল্প কী?')],['item',t('What is your sample supply item?','আপনার নমুনা সরবরাহ পণ্য কী?')]])}
+        ${field(t('Sample hint answer','নমুনা ইঙ্গিত উত্তর'),'answer','maxlength="80"')}
+        ${select(t('Nationality','জাতীয়তা'),'nationality',[['bd',t('Bangladeshi','বাংলাদেশি')],['other',t('Other','অন্যান্য')]])}
+        <label class="onboarding-field"><span>${t('Registration type','নিবন্ধনের ধরন')}</span><input readonly value="${t('Tenderer / Consultant','দরদাতা / পরামর্শক')}"></label>
+        ${select(t('Country of business','ব্যবসার দেশ'),'country',[['bd',t('Bangladesh','বাংলাদেশ')],['other',t('Other','অন্যান্য')]])}
+      </div>
+      <fieldset>
+        <legend>${t('Agreements','সম্মতি')}</legend>
+        ${consent('terms',official.terms,t('Read official terms and conditions','সরকারি শর্তাবলি পড়ুন'),t('I accept the terms for this practice registration.','আমি এই অনুশীলন নিবন্ধনের শর্তাবলি গ্রহণ করছি।'))}
+        ${consent('privacy',official.privacy,t('Read official privacy policy and disclaimer','সরকারি গোপনীয়তা নীতি ও দায়-অস্বীকার বিবৃতি পড়ুন'),t('I have reviewed the privacy policy and disclaimer.','আমি গোপনীয়তা নীতি ও দায়-অস্বীকার বিবৃতি পর্যালোচনা করেছি।'))}
+      </fieldset>
+      <p>${t('Use this sample verification code','এই নমুনা যাচাইকরণ কোড ব্যবহার করুন')} <code dir="ltr">${verificationCode}</code></p>
+      ${field(t('Verification code','যাচাইকরণ কোড'),'verification','maxlength="5" autocomplete="off"')}
+      <p class="form-error" role="alert" hidden></p>
+      <div class="button-row"><button class="button primary" type="submit">${tenderer?workspace:t('Continue to supplier profile','সরবরাহকারী প্রোফাইলে যান')}${icon('arrow')}</button></div>
+    </form>
+    ${tenderer?'':`<form id="supplier-profile-form" class="panel example-profile" method="post" novalidate hidden>
+      <p class="kicker">${t('Step 2 of 2','ধাপ ২ / ২')}</p>
+      <h2 tabindex="-1">${t('Review your supplier profile','সরবরাহকারী প্রোফাইল পর্যালোচনা করুন')}</h2>
+      <p>${t('Complete the fictional business profile, then review the documents a supplier would prepare.','কাল্পনিক ব্যবসার প্রোফাইল পূরণ করুন এবং সরবরাহকারীর প্রস্তুত করার নথিগুলো দেখুন।')}</p>
+      ${fill()}
+      <div class="onboarding-fields">
+        ${field(t('Organization name','প্রতিষ্ঠানের নাম'),'organization','maxlength="100"')}
+        ${field(t('Business district','ব্যবসার জেলা'),'district','maxlength="80"')}
+        ${field(t('Sample trade licence number','নমুনা ট্রেড লাইসেন্স নম্বর'),'licence','placeholder="SAMPLE-TL-042" maxlength="40"')}
+        ${field(t('Sample tax reference','নমুনা কর নিবন্ধন নম্বর'),'tax','placeholder="SAMPLE-TIN-042" maxlength="40"')}
+      </div>
+      <fieldset><legend>${t('Documents to prepare','প্রস্তুত করার নথি')}</legend>
+        <p>${t('Business registration, trade licence, tax and VAT certificates, representative authorization and identity documents.','ব্যবসার নিবন্ধন, ট্রেড লাইসেন্স, কর ও ভ্যাট সনদ, প্রতিনিধির অনুমোদন এবং পরিচয়পত্র।')}</p>
+        ${consent('documents',official.documents,t('Open the official document checklist','সরকারি নথির তালিকা খুলুন'),t('I have reviewed the document checklist.','আমি নথির তালিকা পর্যালোচনা করেছি।'))}
+      </fieldset>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="button-row">${action('registration-back',t('Back to account details','অ্যাকাউন্টের তথ্যে ফিরুন'),'button outline')}<button class="button primary" type="submit">${workspace}${icon('arrow')}</button></div>
+    </form>`}
+    <div class="registration-links">${external(official.registration,t('Official registration steps','সরকারি নিবন্ধনের ধাপ'))}
       ${external(official.documents,t('Official document checklist','সরকারি নথির তালিকা'))}</div>
-    </section>
-    <section class="panel example-profile" aria-labelledby="registration-review">
-      <p class="kicker">${t('LOCAL PRACTICE','স্থানীয় অনুশীলন')}</p>
-      <h2 id="registration-review">${t('Review a sample profile','নমুনা প্রোফাইল পর্যালোচনা')}</h2>
-      <dl><div><dt>${t('Organization','প্রতিষ্ঠান')}</dt><dd>${t('Padma Tech · fictional','পদ্মা টেক · কাল্পনিক')}</dd></div><div><dt>${t('Registration type','নিবন্ধনের ধরন')}</dt><dd>${t('National tenderer','দেশীয় দরদাতা')}</dd></div><div><dt>${t('Sample email','নমুনা ইমেইল')}</dt><dd>supplier@example.invalid</dd></div></dl>
-      <p id="registration-local-note">${t('This practice opens the local workspace. For account creation, credentials, identity documents, or fees, use the official portal.','এই অনুশীলনের মাধ্যমে স্থানীয় কর্মক্ষেত্র খুলবে। অ্যাকাউন্ট তৈরি, লগইন তথ্য, পরিচয়ের নথি বা ফি জমার জন্য সরকারি পোর্টাল ব্যবহার করুন।')}</p>
-      <form id="registration-form" aria-describedby="registration-local-note" novalidate>
-        <fieldset><legend>${t('Required practice acknowledgements','অনুশীলনের জন্য আবশ্যিক স্বীকৃতি')}</legend>
-          <div class="consent-item">${external(official.terms,t('Read official terms and conditions','সরকারি শর্তাবলি পড়ুন'))}<label><input name="terms" type="checkbox" required> <span>${t('I have reviewed the terms and conditions.','আমি শর্তাবলি পর্যালোচনা করেছি।')}</span></label></div>
-          <div class="consent-item">${external(official.privacy,t('Read official privacy policy and disclaimer','সরকারি গোপনীয়তা নীতি ও দায়-অস্বীকার বিবৃতি পড়ুন'))}<label><input name="privacy" type="checkbox" required> <span>${t('I have reviewed the privacy policy and disclaimer.','আমি গোপনীয়তা নীতি ও দায়-অস্বীকার বিবৃতি পর্যালোচনা করেছি।')}</span></label></div>
-        </fieldset>
-        <p id="registration-error" class="form-error" role="alert" hidden>${t('Check both acknowledgements to continue.','চালিয়ে যেতে দুটি স্বীকৃতিতেই টিক দিন।')}</p>
-        <button class="button primary" type="submit">${t('Continue to workspace','কর্মক্ষেত্রে যান')}${icon('arrow')}</button>
-      </form>
-    </section>
   </div>`);
+}
+
+export function validateRegistration(form, t) {
+  const fields = form.elements;
+  let invalid = [...fields].find(field=>field.willValidate && !field.validity.valid);
+  let message = t('Complete the required fields and check the acknowledgements.','আবশ্যিক তথ্য পূরণ করুন এবং স্বীকৃতিগুলোতে টিক দিন।');
+  if (!invalid && form.id === 'registration-form') {
+    if (!fields.email.value.toLowerCase().endsWith('.invalid')) {
+      invalid = fields.email;
+      message = t('Use a fictional email ending in .invalid.','শেষে .invalid আছে এমন কাল্পনিক ইমেইল ব্যবহার করুন।');
+    } else if (fields.password.value !== samplePassword || fields.confirm.value !== fields.password.value) {
+      invalid = fields.password.value !== samplePassword ? fields.password : fields.confirm;
+      message = t('Use Fill sample details for the practice password, and make sure both entries match.','অনুশীলনের পাসওয়ার্ডের জন্য নমুনা তথ্য পূরণ করুন বোতামটি ব্যবহার করুন এবং দুটি পাসওয়ার্ড মিলিয়ে নিন।');
+    } else if (fields.verification.value.trim().toUpperCase() !== verificationCode) {
+      invalid = fields.verification;
+      message = t('Enter the sample verification code shown above.','উপরে দেখানো নমুনা যাচাইকরণ কোড লিখুন।');
+    }
+  }
+  const error = form.querySelector('.form-error');
+  error.textContent = invalid ? message : '';
+  error.hidden = !invalid;
+  invalid?.focus();
+  return !invalid;
 }
