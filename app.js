@@ -505,6 +505,7 @@ function render({focus=false, restore=''}={}) {
   else if (name==='help' || name==='workspace-help') content=guide();
   else if (Object.hasOwn(modules,name)) content=modulePage(name);
   else content=wrap(`${description(t('Page unavailable','পাতা পাওয়া যায়নি'),t('This address does not match a page.','এই ঠিকানায় কোনো পাতা নেই।'),link('',t('Return home','প্রচ্ছদে ফিরুন'),'button primary'))}`);
+  app.classList.toggle('registration-page',name==='registration');
   app.innerHTML=content;
   const heading=document.querySelector('h1');
   document.title=`${heading?.innerText.replace(/\s+/g,' ') || 'e-GP'} · e-GP Bangladesh`;

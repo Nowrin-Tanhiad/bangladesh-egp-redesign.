@@ -17,17 +17,19 @@ export function registrationPage({t, wrap, external, icon, action, tenderer}) {
   const consent = (name, url, title, label) => `<div class="consent-item">${external(url,title)}<label><input name="${name}" type="checkbox" required> <span>${label}</span></label></div>`;
   const fill = () => action('registration-sample',t('Fill sample details','নমুনা তথ্য পূরণ করুন'),'button outline');
   const workspace = t('Continue to workspace','কর্মক্ষেত্রে যান');
-  return wrap(`<section class="registration-intro"><div class="container">
+  return wrap(`<section class="registration-intro${tenderer?' tenderer-intro':''}"><div class="container">
     <h1>${tenderer ? t('First-time tenderer demo','প্রথমবারের দরদাতা ডেমো') : t('Supplier registration','সরবরাহকারী নিবন্ধন')}</h1>
     <p id="registration-local-note">${t('Practice with fictional details. Real registration and sign-in happen on the official e-GP portal.','কাল্পনিক তথ্য দিয়ে অনুশীলন করুন। প্রকৃত নিবন্ধন ও সাইন ইন সরকারি ই-জিপি পোর্টালে হয়।')}</p>
     ${action('signin',t('Already registered? Sign in','আগে নিবন্ধন করেছেন? সাইন ইন করুন')+icon('arrow'),'text-link registration-return')}
   </div></section>
   <div class="container working onboarding">
     <form id="registration-form" class="panel example-profile" aria-describedby="registration-local-note" method="post" novalidate>
-      ${tenderer?'':`<p class="kicker">${t('Step 1 of 2','ধাপ ১ / ২')}</p>`}
-      <h2>${t('Account details','অ্যাকাউন্টের তথ্য')}</h2>
-      <p>${t('Use the sample details below to try the registration form.','নিবন্ধন ফর্মটি অনুশীলন করতে নমুনা তথ্য ব্যবহার করুন।')}</p>
-      ${fill()}
+      <div class="onboarding-form-header">
+        <div>${tenderer?'':`<p class="kicker">${t('Step 1 of 2','ধাপ ১ / ২')}</p>`}
+          <h2>${t('Account details','অ্যাকাউন্টের তথ্য')}</h2>
+        </div>
+        ${fill()}
+      </div>
       <div class="onboarding-fields">
         ${field(t('Email ID','ইমেইল আইডি'),'email','type="email" placeholder="padma@example.invalid" autocomplete="off"')}
         ${field(t('Sample password','নমুনা পাসওয়ার্ড'),'password','type="password" minlength="8" autocomplete="new-password"')}
@@ -49,10 +51,13 @@ export function registrationPage({t, wrap, external, icon, action, tenderer}) {
       <div class="button-row"><button class="button primary" type="submit">${tenderer?workspace:t('Continue to supplier profile','সরবরাহকারী প্রোফাইলে যান')}${icon('arrow')}</button></div>
     </form>
     ${tenderer?'':`<form id="supplier-profile-form" class="panel example-profile" method="post" novalidate hidden>
-      <p class="kicker">${t('Step 2 of 2','ধাপ ২ / ২')}</p>
-      <h2 tabindex="-1">${t('Review your supplier profile','সরবরাহকারী প্রোফাইল পর্যালোচনা করুন')}</h2>
+      <div class="onboarding-form-header">
+        <div><p class="kicker">${t('Step 2 of 2','ধাপ ২ / ২')}</p>
+          <h2 tabindex="-1">${t('Review your supplier profile','সরবরাহকারী প্রোফাইল পর্যালোচনা করুন')}</h2>
+        </div>
+        ${fill()}
+      </div>
       <p>${t('Complete the fictional business profile, then review the documents a supplier would prepare.','কাল্পনিক ব্যবসার প্রোফাইল পূরণ করুন এবং সরবরাহকারীর প্রস্তুত করার নথিগুলো দেখুন।')}</p>
-      ${fill()}
       <div class="onboarding-fields">
         ${field(t('Organization name','প্রতিষ্ঠানের নাম'),'organization','maxlength="100"')}
         ${field(t('Business district','ব্যবসার জেলা'),'district','maxlength="80"')}
